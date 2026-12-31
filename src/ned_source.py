@@ -6,7 +6,11 @@ from .base_source import BaseSource
 
 class NedSource(BaseSource):
     name = "ned.gov.ng"
-    start_urls = ["https://ned.gov.ng/"]
+        start_urls = [
+        "https://ned.gov.ng/theses/",
+        "https://ned.gov.ng/dissertations/",
+        "https://ned.gov.ng/journals/"
+    ]
     base_url = "https://ned.gov.ng"
     pdf_regex = re.compile(r"https?://[^?\s]+\.pdf(?:\?|$)", re.IGNORECASE)
 
