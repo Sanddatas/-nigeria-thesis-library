@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nigeria Academic Thesis Library</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen text-gray-800">
+
+    <!-- Header Section -->
+    <header class="bg-blue-900 text-white shadow-md">
+        <div class="max-w-6xl mx-auto px-4 py-8 text-center">
+            <h1 class="text-4xl font-extrabold tracking-tight">Nigeria Academic Thesis Library</h1>
+            <p class="mt-2 text-blue-200">A free, open-access library of theses, dissertations, and journal articles on Nigeria case studies.</p>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto px-4 py-8">
+        
+        <!-- Search and Stats Bar -->
+        <div class="bg-white rounded-lg shadow p-6 mb-8 flex flex-col md:flex-row gap-4 justify-between items-center">
+            <div class="w-full md:w-2/3">
+                <label for="search" class="sr-only">Search library</label>
+                <input type="text" id="search" placeholder="Type to search by title, topic, or keyword..." 
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-lg">
+            </div>
+            <div class="text-right">
+                <span class="text-sm text-gray-500">Total documents indexed:</span>
+                <div id="stats-count" class="text-2xl font-bold text-blue-900">0</div>
+            </div>
+        </div>
+
+        <!-- Directory Results List -->
+        <div id="results" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Loading message or cards will be injected here -->
+            <div class="col-span-full text-center py-12 text-gray-500">
+                Loading academic papers...
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-100 border-t border-gray-200 mt-12 py-6 text-center text-sm text-gray-500">
+        <p>&copy; 2026 Nigeria Academic Thesis Library. All rights reserved.</p>
+    </footer>
+
+    <!-- JavaScript logic to fetch and render the JSON data dynamically -->
+    <script>
+        let papers = [];
+
+        // Fetch the generated json data file
+        async function loadPapers() {
+            try {
+                const response = await fetch('./discovered_pdfs.json');
+                papers = await response.json();
+                
+                // Set Stats Count
+                document.getElementById('stats-count').innerText = papers.length;
+                
+                renderPapers(papers);
+            } catch (error) {
+                console.error("Error loading papers:", error);
+                document.getElementById('results').innerHTML = `
+                    <div class="col-span-full text-center py-12 text-red-500">
+                        Failed to load data. Make sure discovered_pdfs.json has entries!
+                    </div>
+                `;
+            }
+        }
+
+        // Render card lists to DOM
+        function renderPapers(items) {
+            const container = document.getElementById('results');
+            if (items.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-12 text-gray-500">
+                        No matches found. Try another search query!
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = items.map(paper => {
+                // Generate a readable title from URL filename
+                const fileName = decodeURIComponent(paper.pdf_url.split('/').pop().replace(/[-_]/g, ' ').replace('.pdf', ''));
+                return `
+                    <div class="bg-white rounded-lg shadow-md border border-gray-100 p-6 hover:shadow-lg transition-shadow duration-200 flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded mb-3 uppercase">${paper.source}</span>
+                            <h3 class="text-lg font-bold text-gray-900 line-clamp-2 hover:text-blue-900 capitalize">${fileName}</h3>
+                            <p class="text-xs text-gray-400 mt-2">Verified: ${paper.checked_at}</p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between">
+                            <a href="${paper.pdf_url}" target="_blank" rel="noopener noreferrer" 
+                                class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-900 hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                Open Document
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Add Live Filter Search Event Listener
+        document.getElementById('search').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase().trim();
+            const filtered = papers.filter(paper => paper.pdf_url.toLowerCase().includes(query));
+            renderPapers(filtered);
+        });
+
+        // Initialize App
+        window.onload = loadPapers;
+    </script>
+</body>
+</html>
